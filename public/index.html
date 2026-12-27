@@ -33,7 +33,7 @@
 
       <nav class="mode-switcher" role="tablist" aria-label="Dashboard mode">
         <button type="button" role="tab" id="tab-mode-weekly" class="mode-btn active" data-mode="weekly" aria-selected="true">
-          Weekly Tiers
+          Weekly Tiers <span id="tab-week-badge" class="tab-week-badge hidden"></span>
         </button>
         <button type="button" role="tab" id="tab-mode-draft" class="mode-btn" data-mode="draft" aria-selected="false">
           Trackable Draft Kit
@@ -81,7 +81,10 @@
     <section id="view-weekly" class="view-section" aria-labelledby="weekly-heading">
       <div class="section-hero">
         <div class="hero-copy">
-          <h1 id="weekly-heading">Weekly Fantasy Football Tiers</h1>
+          <div class="hero-title-row">
+            <h1 id="weekly-heading">Weekly Fantasy Football Tiers</h1>
+            <span id="weekly-week-pill" class="week-pill hidden"></span>
+          </div>
           <p class="hero-desc">
             Players in the same tier are statistically interchangeable—compare your start/sit options in seconds, or pin your roster to highlight your players every week.
           </p>

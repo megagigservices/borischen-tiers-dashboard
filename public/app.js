@@ -364,7 +364,8 @@
 
   function renderBorisSvgChart(dataset, posLabel) {
     const wrap = $('weekly-chart-svg-wrap');
-    $('chart-title').textContent = `${posLabel} Interactive Tier Chart (${state.kit.scoring === 'HALF' ? '0.5 PPR' : state.kit.scoring})`;
+    const wkPrefix = dataset.weekLabel ? `${dataset.weekLabel} — ` : '';
+    $('chart-title').textContent = `${wkPrefix}${posLabel} Interactive Tier Chart (${state.kit.scoring === 'HALF' ? '0.5 PPR' : state.kit.scoring})`;
 
     const players = dataset.players.slice(0, 48);
     if (players.length === 0) {
@@ -436,6 +437,19 @@
   async function renderWeeklyView() {
     const bundle = await ensureWeeklyBundle(state.kit.scoring);
     if (!bundle) return;
+
+    const weekLabel = bundle.weekLabel || '';
+    const seasonYear = bundle.seasonYear || '';
+    if (weekLabel) {
+      $('weekly-heading').textContent = `${weekLabel} Fantasy Football Tiers`;
+      const pill = $('weekly-week-pill');
+      pill.textContent = seasonYear ? `${seasonYear} Season • ${weekLabel}` : weekLabel;
+      pill.classList.remove('hidden');
+
+      const tabBadge = $('tab-week-badge');
+      tabBadge.textContent = bundle.week > 0 ? `Wk ${bundle.week}` : 'Pre';
+      tabBadge.classList.remove('hidden');
+    }
 
     $('weekly-updated-label').textContent = formatTimestamp(bundle.lastModified);
     $('weekly-roster-count').textContent = String(state.kit.weeklyRoster.length);
@@ -750,7 +764,8 @@
     if (!dataset) return;
 
     $('draft-kit-name').value = state.kit.name;
-    $('draft-updated-label').textContent = formatTimestamp(dataset.lastModified);
+    const draftSeasonPrefix = dataset.seasonYear ? `${dataset.seasonYear} Top 200 • ` : '';
+    $('draft-updated-label').textContent = `${draftSeasonPrefix}${formatTimestamp(dataset.lastModified)}`;
     const totalDrafted = state.kit.draftedByOthers.length + state.kit.myTeam.length;
     $('draft-pick-counter').textContent = `Pick #${totalDrafted + 1} • ${totalDrafted} drafted (${state.kit.myTeam.length} yours)`;
     $('btn-draft-undo').disabled = state.undoStack.length === 0;
