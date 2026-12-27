@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boris Chen Fantasy Football Tiers — Weekly Start/Sit &amp; Trackable Draft Kit</title>
+  <meta name="description" content="Interactive Weekly Fantasy Football Tiers dashboard and zero-login trackable Draft Kit powered directly by Boris Chen's live expert consensus tier model." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="/" class="brand-link" id="brand-home-link">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="28" height="28" fill="none">
+              <rect x="2" y="4" width="11" height="4.5" rx="2.25" fill="#0E7A4B" />
+              <rect x="2" y="11.75" width="18" height="4.5" rx="2.25" fill="#0E7490" />
+              <rect x="2" y="19.5" width="24" height="4.5" rx="2.25" fill="#C87D14" />
+              <circle cx="15" cy="6.25" r="2.25" fill="#172026" />
+              <circle cx="22" cy="14" r="2.25" fill="#172026" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-title">Boris Chen Tiers</span>
+            <span class="brand-subtitle">Weekly Start/Sit &amp; Live Draft Kit</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="mode-switcher" role="tablist" aria-label="Dashboard mode">
+        <button type="button" role="tab" id="tab-mode-weekly" class="mode-btn active" data-mode="weekly" aria-selected="true">
+          Weekly Tiers
+        </button>
+        <button type="button" role="tab" id="tab-mode-draft" class="mode-btn" data-mode="draft" aria-selected="false">
+          Trackable Draft Kit
+        </button>
+      </nav>
+
+      <div class="header-controls">
+        <div class="scoring-switcher" role="group" aria-label="Scoring format">
+          <button type="button" class="scoring-btn" data-scoring="STD" id="btn-scoring-std">Std</button>
+          <button type="button" class="scoring-btn active" data-scoring="HALF" id="btn-scoring-half">0.5 PPR</button>
+          <button type="button" class="scoring-btn" data-scoring="PPR" id="btn-scoring-ppr">PPR</button>
+        </div>
+
+        <button type="button" class="btn-demo" id="btn-toggle-demo" title="Try a realistic pre-loaded demo">
+          <span class="demo-icon" aria-hidden="true">▶</span>
+          <span id="btn-demo-label">Try Demo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="demo-banner" class="banner banner-demo hidden" role="status">
+    <div class="banner-inner">
+      <div class="banner-copy">
+        <strong>Sample Demo Active</strong> — Exploring with a pre-loaded roster &amp; mid-draft board so you can test every feature right away.
+      </div>
+      <button type="button" class="btn-banner" id="btn-exit-demo">Exit Demo &amp; Use My Board</button>
+    </div>
+  </div>
+
+  <div id="shared-kit-banner" class="banner banner-shared hidden" role="status">
+    <div class="banner-inner">
+      <div class="banner-copy" id="shared-kit-banner-text">
+        Viewing a shared Draft Kit.
+      </div>
+      <div class="banner-actions">
+        <button type="button" class="btn-banner" id="btn-clone-shared">Copy to My Own Kit</button>
+        <button type="button" class="btn-banner btn-banner-ghost" id="btn-return-local">Back to My Local Board</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="main-container">
+    <!-- ==================== WEEKLY TIERS VIEW ==================== -->
+    <section id="view-weekly" class="view-section" aria-labelledby="weekly-heading">
+      <div class="section-hero">
+        <div class="hero-copy">
+          <h1 id="weekly-heading">Weekly Fantasy Football Tiers</h1>
+          <p class="hero-desc">
+            Players in the same tier are statistically interchangeable—compare your start/sit options in seconds, or pin your roster to highlight your players every week.
+          </p>
+        </div>
+        <div class="meta-strip">
+          <span class="meta-item" id="weekly-updated-label">Loading live tiers…</span>
+          <a href="https://www.borischen.co/" target="_blank" rel="noopener noreferrer" class="meta-link">borischen.co ↗</a>
+        </div>
+      </div>
+
+      <!-- Who Do I Start Quick Compare -->
+      <div class="compare-panel" id="compare-panel">
+        <div class="compare-header">
+          <div>
+            <h2 class="panel-title">Who Do I Start? — Quick Compare</h2>
+            <p class="panel-subtitle">Pick 2 to 4 players you’re deciding between to see their exact tier gap and matchup side-by-side.</p>
+          </div>
+          <button type="button" class="btn-text hidden" id="btn-clear-compare">Clear Compare</button>
+        </div>
+
+        <div class="compare-search-row">
+          <div class="search-wrap">
+            <input
+              type="text"
+              id="compare-search-input"
+              class="text-input"
+              placeholder="Type a player name to compare (e.g., Josh Allen, Brock Purdy, Jahmyr Gibbs)…"
+              autocomplete="off"
+              aria-label="Search player to compare"
+            />
+            <div id="compare-suggestions" class="suggestions-dropdown hidden" role="listbox"></div>
+          </div>
+        </div>
+
+        <div id="compare-results" class="compare-results hidden">
+          <div id="compare-verdict" class="compare-verdict"></div>
+          <div id="compare-cards" class="compare-cards-grid"></div>
+        </div>
+      </div>
+
+      <!-- Position Tabs & Controls -->
+      <div class="controls-bar">
+        <div class="position-tabs" id="weekly-position-tabs" role="tablist" aria-label="Position filter">
+          <button type="button" role="tab" class="pos-tab active" data-pos="QB" id="wpos-QB">QB</button>
+          <button type="button" role="tab" class="pos-tab" data-pos="RB" id="wpos-RB">RB</button>
+          <button type="button" role="tab" class="pos-tab" data-pos="WR" id="wpos-WR">WR</button>
+          <button type="button" role="tab" class="pos-tab" data-pos="TE" id="wpos-TE">TE</button>
+          <button type="button" role="tab" class="pos-tab" data-pos="FLX" id="wpos-FLX">FLEX</button>
+          <button type="button" role="tab" class="pos-tab" data-pos="K" id="wpos-K">K</button>
+          <button type="button" role="tab" class="pos-tab" data-pos="DST" id="wpos-DST">DST</button>
+          <button type="button" role="tab" class="pos-tab pos-tab-roster" data-pos="MY_ROSTER" id="wpos-MY_ROSTER">
+            ★ My Roster <span class="count-pill" id="weekly-roster-count">0</span>
+          </button>
+        </div>
+
+        <div class="controls-right">
+          <input
+            type="search"
+            id="weekly-filter-input"
+            class="text-input input-compact"
+            placeholder="Filter players…"
+            aria-label="Filter weekly players"
+          />
+          <div class="view-toggle" role="group" aria-label="Display format">
+            <button type="button" class="toggle-btn active" data-weekly-view="cards" id="btn-weekly-cards">Tier Cards</button>
+            <button type="button" class="toggle-btn" data-weekly-view="chart" id="btn-weekly-chart">Boris Chart</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Content -->
+      <div id="weekly-status" class="status-box hidden" role="alert"></div>
+      <div id="weekly-cards-container" class="tiers-stack"></div>
+      <div id="weekly-chart-container" class="chart-panel hidden">
+        <div class="chart-header">
+          <div>
+            <h3 id="chart-title" class="chart-title">Weekly Tier Chart</h3>
+            <p class="chart-caption">Horizontal lines show expert rank spread (Best to Worst rank); dots show Average Expert Rank. Click any player to add them to Quick Compare.</p>
+          </div>
+        </div>
+        <div id="weekly-chart-svg-wrap" class="chart-svg-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TRACKABLE DRAFT KIT VIEW ==================== -->
+    <section id="view-draft" class="view-section hidden" aria-labelledby="draft-heading">
+      <div class="draft-top-bar">
+        <div class="draft-identity">
+          <div class="draft-title-row">
+            <label for="draft-kit-name" class="sr-only">Draft Kit Name</label>
+            <input
+              type="text"
+              id="draft-kit-name"
+              class="kit-name-input"
+              value="My 2026 Draft Kit"
+              maxlength="80"
+              aria-label="Draft kit name"
+            />
+            <span class="save-badge" id="draft-save-status">Auto-saved on this device</span>
+          </div>
+          <div class="draft-meta-row">
+            <span id="draft-updated-label">Loading Top 200 Draft Tiers…</span>
+            <span class="meta-dot">•</span>
+            <span id="draft-pick-counter">Pick #1 • 0 drafted</span>
+          </div>
+        </div>
+
+        <div class="draft-actions">
+          <button type="button" class="btn-secondary" id="btn-draft-undo" disabled title="Undo last pick">
+            ↶ Undo
+          </button>
+          <button type="button" class="btn-primary" id="btn-draft-share">
+            Share / Sync Kit
+          </button>
+          <button type="button" class="btn-secondary" id="btn-draft-print" title="Print clean cheat sheet">
+            Print
+          </button>
+          <button type="button" class="btn-secondary btn-danger-soft" id="btn-draft-reset" title="Clear all picks">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Tier-Drop Alerts -->
+      <div id="tier-alerts-bar" class="tier-alerts-bar hidden" aria-live="polite">
+        <div class="alerts-label">Tier-Drop Watch:</div>
+        <div id="tier-alerts-list" class="alerts-chips"></div>
+      </div>
+
+      <!-- Mobile Quick Roster Bar -->
+      <div class="mobile-roster-bar" id="mobile-roster-bar">
+        <span id="mobile-roster-summary">My Team: 0 players</span>
+        <button type="button" class="btn-small-primary" id="btn-mobile-roster-toggle">View My Team</button>
+      </div>
+
+      <div class="draft-layout">
+        <!-- Main Draft Board -->
+        <div class="draft-board-col">
+          <div class="draft-controls-card">
+            <div class="draft-filter-row">
+              <div class="position-tabs" id="draft-position-tabs" role="tablist" aria-label="Draft position filter">
+                <button type="button" role="tab" class="pos-tab active" data-dpos="ALL" id="dpos-ALL">All Top 200</button>
+                <button type="button" role="tab" class="pos-tab" data-dpos="RB" id="dpos-RB">RB</button>
+                <button type="button" role="tab" class="pos-tab" data-dpos="WR" id="dpos-WR">WR</button>
+                <button type="button" role="tab" class="pos-tab" data-dpos="QB" id="dpos-QB">QB</button>
+                <button type="button" role="tab" class="pos-tab" data-dpos="TE" id="dpos-TE">TE</button>
+                <button type="button" role="tab" class="pos-tab" data-dpos="K" id="dpos-K">K</button>
+                <button type="button" role="tab" class="pos-tab" data-dpos="DST" id="dpos-DST">DST</button>
+              </div>
+            </div>
+
+            <div class="draft-search-toggles">
+              <input
+                type="search"
+                id="draft-search-input"
+                class="text-input"
+                placeholder="Search any player (e.g., Gibbs, Chase, McBride)…"
+                aria-label="Search draft board"
+              />
+              <label class="checkbox-pill">
+                <input type="checkbox" id="chk-hide-drafted" checked />
+                <span>Hide Drafted</span>
+              </label>
+              <label class="checkbox-pill">
+                <input type="checkbox" id="chk-targets-only" />
+                <span>★ Targets Only</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="draft-status" class="status-box hidden" role="alert"></div>
+          <div id="draft-tiers-container" class="tiers-stack"></div>
+        </div>
+
+        <!-- Sticky My Team Sidebar -->
+        <aside class="draft-sidebar-col" id="draft-sidebar" aria-label="My Drafted Team">
+          <div class="sidebar-card">
+            <div class="sidebar-header">
+              <div>
+                <h2 id="draft-heading" class="sidebar-title">My Team</h2>
+                <p class="sidebar-sub" id="sidebar-team-sub">Click "+ My Team" on any player to build your roster</p>
+              </div>
+              <button type="button" class="btn-text" id="btn-edit-slots">League Slots</button>
+            </div>
+
+            <!-- Collapsible Roster Slot Configurator -->
+            <div id="roster-slots-editor" class="slots-editor hidden">
+              <div class="slots-editor-title">Starter &amp; Bench Counts</div>
+              <div class="slots-grid" id="slots-inputs-grid"></div>
+            </div>
+
+            <!-- Positional Needs Pills -->
+            <div id="positional-needs-strip" class="needs-strip"></div>
+
+            <!-- Visual Roster Slots -->
+            <div id="my-team-slots" class="roster-slots-list"></div>
+          </div>
+
+          <div class="sidebar-card">
+            <h3 class="sidebar-title-sm">Best Available by Position</h3>
+            <div id="best-available-grid" class="best-avail-grid"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-credit">
+        Rankings &amp; statistical tier clustering powered directly by
+        <a href="https://www.borischen.co/" target="_blank" rel="noopener noreferrer">Boris Chen’s Fantasy Football Tiers</a>
+        (Gaussian Mixture Model on FantasyPros expert consensus data).
+      </div>
+      <div class="footer-links">
+        <button type="button" class="btn-text" id="btn-how-it-works">How Tiers Work</button>
+        <a href="https://www.borischen.co/" target="_blank" rel="noopener noreferrer">Visit borischen.co</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SHARE / SYNC MODAL ==================== -->
+  <div id="modal-share" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-share-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-share-title">Share or Sync Your Draft Kit</h2>
+        <button type="button" class="modal-close" data-close-modal="modal-share" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">
+          No account or password required. Save a snapshot of your kit to get a short link you can open on your phone or share with friends.
+        </p>
+
+        <div id="share-saving-state" class="share-status-note">Saving your kit…</div>
+
+        <div id="share-links-box" class="hidden">
+          <div class="share-link-group">
+            <label for="input-sync-url" class="share-label">
+              <strong>Cross-Device Sync Link</strong> (for your phone / tablet — lets you keep editing)
+            </label>
+            <div class="copy-row">
+              <input type="text" id="input-sync-url" class="text-input mono-input" readonly />
+              <button type="button" class="btn-primary" id="btn-copy-sync">Copy</button>
+            </div>
+          </div>
+
+          <div class="share-link-group">
+            <label for="input-view-url" class="share-label">
+              <strong>View-Only Share Link</strong> (safe for friends — they can view or clone without changing your picks)
+            </label>
+            <div class="copy-row">
+              <input type="text" id="input-view-url" class="text-input mono-input" readonly />
+              <button type="button" class="btn-secondary" id="btn-copy-view">Copy</button>
+            </div>
+          </div>
+
+          <div class="share-footer-row">
+            <span class="share-hint" id="share-last-synced">Synced just now</span>
+            <button type="button" class="btn-secondary" id="btn-sync-now">Sync Latest Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HOW TIERS WORK MODAL ==================== -->
+  <div id="modal-about" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-about-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-about-title">How Boris Chen’s Tiers Work</h2>
+        <button type="button" class="modal-close" data-close-modal="modal-about" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body about-body">
+        <p>
+          Instead of treating Rank #12 and Rank #13 as meaningfully different, <strong>Boris Chen</strong> applies a statistical clustering algorithm (a <em>Gaussian Mixture Model</em>) to a curated pool of the most accurate FantasyPros experts.
+        </p>
+        <ul class="about-list">
+          <li><strong>Same Tier = Similar Value:</strong> Players grouped in the same tier are statistically close. Pick your favorite matchup or upside play.</li>
+          <li><strong>Mind the Tier Drops:</strong> On draft day, when only 1–2 players remain in a tier at RB or WR, grab them before value drops sharply into the next tier.</li>
+          <li><strong>Consensus Spread:</strong> A tight range (e.g., #1–#3) means experts strongly agree; a wide range means higher boom/bust debate.</li>
+          <li><strong>Always Live:</strong> Every chart and list here pulls straight from Boris Chen’s official tier files—updated twice weekly pre-draft and three times weekly in-season.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PLAYER NOTE MODAL ==================== -->
+  <div id="modal-note" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-note-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h2 id="modal-note-title">Player Note</h2>
+        <button type="button" class="modal-close" data-close-modal="modal-note" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <label for="input-player-note" class="share-label" id="note-player-label">Add a draft reminder</label>
+        <textarea id="input-player-note" class="text-input note-textarea" rows="3" maxlength="200" placeholder="e.g., Target in Round 3 if top RBs are gone…"></textarea>
+        <div class="modal-actions-end">
+          <button type="button" class="btn-text" id="btn-delete-note">Remove Note</button>
+          <button type="button" class="btn-primary" id="btn-save-note">Save Note</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-message"></span>
+    <button type="button" id="toast-action" class="toast-action hidden"></button>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

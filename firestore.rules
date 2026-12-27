@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection draftKits (ID: kitId, 4-24 alphanumeric/hyphen/underscore) -> fields:
+//   kitId: string (required, immutable, <= 24), editKeyHash: string (required, immutable, <= 128, server-secret),
+//   name: string (required, <= 80), scoring: string (required, STD|HALF|PPR),
+//   rosterSlots: map (required, <= 10 keys), draftedByOthers: list (required, <= 260),
+//   myTeam: list (required, <= 30), targets: list (required, <= 120),
+//   avoid: list (required, <= 120), notes: map (required, <= 120 keys),
+//   weeklyRoster: list (required, <= 40), createdAt: string (required, immutable),
+//   updatedAt: string (required)
+// - Collection tierSnapshots (ID: datasetKey, 3-64 alphanumeric/hyphen/underscore) -> fields:
+//   datasetKey: string (required, immutable, <= 64), mode: string (required, weekly|draft),
+//   scoring: string (required, STD|HALF|PPR), position: string (required, <= 10),
+//   sourceUrl: string (required, <= 256), lastModified: string (optional, <= 80),
+//   fetchedAt: string (required, <= 40), players: list (required, <= 250)
+//
+// Access Matrix:
+// - Collection draftKits -> get/list/create/update/delete: server-only via Express API (firebase-admin/firestore).
+//   Direct client SDK access is denied so editKeyHash is never exposed, kits cannot be enumerated,
+//   and all zero-login shareable kit reads/writes pass server-side schema validation, edit-key verification, and rate limiting.
+// - Collection tierSnapshots -> get/list/create/update/delete: server-only via Express API (firebase-admin/firestore).
+//   Direct client SDK access is denied; clients consume cached tiers via /api/tiers endpoints.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /draftKits/{kitId} {
+      allow get, list, create, update, delete: if false;
+    }
+
+    match /tierSnapshots/{datasetKey} {
+      allow get, list, create, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

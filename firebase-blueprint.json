@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "DraftKit": {
+      "title": "Draft Kit",
+      "description": "Zero-login shareable fantasy football draft kit and weekly roster state managed via backend API",
+      "type": "object",
+      "properties": {
+        "kitId": {
+          "type": "string",
+          "description": "Short random kit identifier used in shareable URLs",
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "editKeyHash": {
+          "type": "string",
+          "description": "SHA-256 hash of the secret edit key required to update the kit",
+          "maxLength": 128,
+          "pattern": "^[a-f0-9]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "User-chosen league or draft kit name",
+          "maxLength": 80
+        },
+        "scoring": {
+          "type": "string",
+          "description": "Fantasy scoring format (STD, HALF, or PPR)",
+          "maxLength": 10,
+          "pattern": "^(STD|HALF|PPR)$"
+        },
+        "rosterSlots": {
+          "type": "object",
+          "description": "Configured starter and bench counts per position"
+        },
+        "draftedByOthers": {
+          "type": "array",
+          "description": "List of player names marked as drafted by other teams"
+        },
+        "myTeam": {
+          "type": "array",
+          "description": "Ordered list of drafted player entries on the user's team"
+        },
+        "targets": {
+          "type": "array",
+          "description": "Starred target player names"
+        },
+        "avoid": {
+          "type": "array",
+          "description": "Do-not-draft player names"
+        },
+        "notes": {
+          "type": "object",
+          "description": "Short personal notes keyed by player name"
+        },
+        "weeklyRoster": {
+          "type": "array",
+          "description": "Pinned player names highlighted on the Weekly Tiers dashboard"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO-8601 creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO-8601 last update timestamp"
+        }
+      },
+      "required": ["kitId", "editKeyHash", "name", "scoring", "draftedByOthers", "myTeam", "targets", "avoid", "notes", "weeklyRoster", "createdAt", "updatedAt"]
+    },
+    "TierSnapshot": {
+      "title": "Tier Snapshot",
+      "description": "Cached snapshot of a Boris Chen S3 tier CSV dataset for resilient fallback serving",
+      "type": "object",
+      "properties": {
+        "datasetKey": {
+          "type": "string",
+          "description": "Normalized dataset identifier such as weekly-RB-HALF or draft-ALL-PPR",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "mode": {
+          "type": "string",
+          "description": "Dataset mode (weekly or draft)",
+          "maxLength": 16
+        },
+        "scoring": {
+          "type": "string",
+          "description": "Scoring format (STD, HALF, or PPR)",
+          "maxLength": 10
+        },
+        "position": {
+          "type": "string",
+          "description": "Position code (ALL, QB, RB, WR, TE, FLX, K, DST)",
+          "maxLength": 10
+        },
+        "sourceUrl": {
+          "type": "string",
+          "description": "Public Boris Chen S3 CSV URL",
+          "maxLength": 256
+        },
+        "lastModified": {
+          "type": "string",
+          "description": "HTTP Last-Modified header from S3",
+          "maxLength": 80
+        },
+        "fetchedAt": {
+          "type": "string",
+          "description": "ISO-8601 timestamp when fetched",
+          "maxLength": 40
+        },
+        "players": {
+          "type": "array",
+          "description": "Parsed player tier objects"
+        }
+      },
+      "required": ["datasetKey", "mode", "scoring", "position", "sourceUrl", "fetchedAt", "players"]
+    }
+  },
+  "firestore": {
+    "/draftKits/{kitId}": {
+      "schema": "DraftKit",
+      "description": "Server-managed shareable zero-login draft kits and weekly rosters"
+    },
+    "/tierSnapshots/{datasetKey}": {
+      "schema": "TierSnapshot",
+      "description": "Server-managed cached snapshots of Boris Chen S3 CSV feeds"
+    }
+  }
+}

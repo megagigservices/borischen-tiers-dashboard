@@ -1,0 +1,23 @@
+{
+  "name": "borischen-tiers-dashboard",
+  "version": "1.0.0",
+  "description": "Interactive Fantasy Football Weekly Tiers Dashboard and Trackable Draft Kit powered by Boris Chen's live tier data.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "lint:rules": "npx eslint firestore.rules"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "compression": "^1.8.1",
+    "express": "^4.21.2",
+    "firebase-admin": "^13.2.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "@firebase/eslint-plugin-security-rules": "0.0.2"
+  }
+}
